@@ -1,7 +1,7 @@
 // Strength estimate (audit M4) and passphrase generator (audit M5).
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { generatePassphrase, passphraseBits } from '../src/js/passphrase.js';
+import { DEFAULT_WORDS, generatePassphrase, passphraseBits } from '../src/js/passphrase.js';
 import {
   attackerSentence,
   describeCrackTime,
@@ -108,16 +108,16 @@ describe('attackerSentence', () => {
 });
 
 describe('generatePassphrase', () => {
-  it('six EFF words joined by hyphens, about 77 bits', async () => {
+  it('eight EFF words joined by hyphens, about 103 bits', async () => {
     const words = new Set(WORDS.filter((w) => !w.includes('-')));
     assert.equal(words.size, 7772);
     const phrase = await generatePassphrase();
     const parts = phrase.split('-');
-    assert.equal(parts.length, 6);
+    assert.equal(parts.length, 8);
     for (const w of parts) assert.ok(words.has(w), w);
-    assert.ok(Math.abs(passphraseBits() - 77.5) < 0.1);
+    assert.ok(Math.abs(passphraseBits() - 103.4) < 0.1);
     // Some EFF words are also common passwords, so a dictionary attack model can
-    // rate a phrase as low as about 60 bits (measured over 100,000). Never weak.
+    // rate a generated phrase lower than the generator's entropy. Never weak.
     assert.ok(!estimate(phrase, dicts).weak);
   });
 
@@ -133,7 +133,7 @@ describe('generatePassphrase', () => {
     for (const w of list) expected[w[0]] = (expected[w[0]] ?? 0) + 1 / list.length;
     const counts = {};
     const N = 6000;
-    for (let i = 0; i < N / 6; i++) {
+    for (let i = 0; i < N / DEFAULT_WORDS; i++) {
       for (const w of (await generatePassphrase()).split('-')) counts[w[0]] = (counts[w[0]] ?? 0) + 1;
     }
     let chi = 0;

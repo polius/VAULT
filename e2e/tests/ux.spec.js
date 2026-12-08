@@ -139,7 +139,7 @@ test('a generated passphrase is shown, needs no confirmation, can be copied and 
   await pick(page, src.path);
   await page.click('#genBtn');
   // Generating loads the wordlist first.
-  await expect(page.locator('#encPwd')).toHaveValue(/^[a-z]+(-[a-z]+){5}$/);
+  await expect(page.locator('#encPwd')).toHaveValue(/^[a-z]+(-[a-z]+){7}$/);
   const phrase = await page.inputValue('#encPwd');
   // Shown once, whole, in the block; the field stays masked.
   await expect(page.locator('#encPwd')).toHaveAttribute('type', 'password');
@@ -475,7 +475,7 @@ test.describe('phone layout', () => {
     await pick(page, src.path);
     await page.click('#genBtn');
     const phrase = page.locator('#genPhrase');
-    await expect(phrase).toHaveText(/^[a-z]+(-[a-z]+){5}$/);
+    await expect(phrase).toHaveText(/^[a-z]+(-[a-z]+){7}$/);
     expect(await phrase.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await phrase.evaluate((el) => el.getBoundingClientRect().right <= window.innerWidth)).toBe(true);
     expect(problems).toEqual([]);
