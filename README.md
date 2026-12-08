@@ -20,7 +20,7 @@ Nothing is ever uploaded.
 
 - **Files or whole folders.** Several files or a folder become a single `.vault` file.
 - **One drop zone.** Drop anything anywhere; `.vault` files switch to decrypt.
-- **Strong crypto.** AES-256-GCM and Argon2id. File name and size are encrypted too.
+- **Post-quantum file encryption.** AES-256-GCM and Argon2id, with no public-key cryptography in the format. File name and size are encrypted too.
 - **Tamper-evident.** Wrong passwords fail up front; edited or truncated files are rejected.
 - **Large files.** Streams straight to disk where the browser supports it.
 - **Better passwords.** Strength estimate, confirmation field and passphrase generator.

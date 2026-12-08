@@ -11,6 +11,10 @@ VAULT 2.x writes **version 3**. It still reads versions 1 and 2, written by VAUL
 - `||` is byte concatenation.
 - AES-256-GCM uses a 12-byte IV and a 16-byte tag.
 
+## Post-quantum properties
+
+Every version is symmetric-only: AES-256-GCM with a key derived by Argon2id and HKDF-SHA-256 (version 3) or PBKDF2-HMAC-SHA-512 (versions 1 and 2). There is no ECDH, ECDSA, RSA, Ed25519, X25519, or ML-KEM, so Shor's algorithm has no public-key operation to attack. AES-256 keeps about 128 bits of security against Grover's algorithm; the practical limit is the password's entropy.
+
 ## Layout
 
 Every version shares this outer layout:

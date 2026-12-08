@@ -20,9 +20,17 @@ Only the latest release is supported.
 - Output is written straight to the chosen file (Chromium) or streamed to a browser download through a Service Worker (Firefox, Safari). Plaintext is never written to browser storage. Leftover files from VAULT 1.x, which could stage plaintext in the origin-private file system, are deleted when the page loads.
 - Trusted Types are enforced, so the page can't turn strings into HTML or scripts by accident.
 
+### Post-quantum file encryption
+
+VAULT encrypts files with post-quantum-resistant encryption. The `.vault` format contains no asymmetric cryptography — no ECDH, ECDSA, RSA, Ed25519, X25519, or ML-KEM — so there is no public-key operation for Shor's algorithm to break.
+
+Encryption is AES-256-GCM under an Argon2id-derived key with HKDF-SHA-256. AES-256 keeps about 128 bits of security against Grover's algorithm, and Argon2id is not broken by Shor. The password is the limiting factor: its entropy, not the cipher, decides how hard a guess is.
+
+This claim covers the file format only. Transport security depends on the deployment; the TLS certificate signature and the Sigstore release attestation remain classical.
+
 ### What VAULT can't protect against
 
-- **Weak passwords.** Argon2id makes each guess expensive, but a short or common password can still be guessed. VAULT estimates strength assuming a well-funded attacker (about 100,000 guesses per second) and asks for confirmation below about 50 bits. A generated 6-word passphrase gives about 77 bits.
+- **Weak passwords.** Argon2id makes each guess expensive, but a short or common password can still be guessed. VAULT estimates strength assuming a well-funded attacker (about 100,000 guesses per second) and asks for confirmation below about 50 bits. A generated 8-word passphrase gives about 103 bits.
 - **A compromised device or browser.** Malware, a malicious browser extension or someone with access to your unlocked machine can read files and passwords as you use them.
 - **A compromised server.** Like every web app, VAULT runs the code the server sends. Someone who controls the server (or a CDN in front of it) could serve code that leaks your data. If that's in your threat model, host VAULT yourself, pin the image by digest, verify its [build provenance](https://github.com/polius/vault/attestations), and [check what the site serves](#check-a-deployment-against-a-release) against the release.
 - **Output of a failed decryption.** When decrypting a large file straight to disk, data is written before the end of the file has been verified. If verification fails later, VAULT stops and reports the file as damaged. In Chromium the partial file is never committed; in other browsers the download is marked as failed. Don't use a partial or failed download.

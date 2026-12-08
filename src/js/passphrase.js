@@ -1,9 +1,9 @@
 // Diceware passphrases from the EFF large wordlist, words joined by hyphens.
 // The 4 words that contain a hyphen themselves (t-shirt, yo-yo, ...) are left
 // out so a passphrase always splits back into its words. That leaves 7,772
-// words, about 12.92 bits each, so the default 6 words give about 77 bits.
+// words, about 12.92 bits each, so the default 8 words give about 103 bits.
 
-export const DEFAULT_WORDS = 6;
+export const DEFAULT_WORDS = 8;
 
 let pool = null;
 async function words() {
