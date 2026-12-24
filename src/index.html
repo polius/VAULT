@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types vault">
   <meta name="referrer" content="no-referrer">
   <meta name="google" content="notranslate">
-  <title>VAULT · Encrypt files in your browser</title>
-  <meta name="description" content="Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded.">
+  <title data-i18n="VAULT · Encrypt files in your browser">VAULT · Encrypt files in your browser</title>
+  <meta name="description" content="Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded." data-i18n-content="Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f1f3ee" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1d18" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="VAULT">
-  <meta property="og:description" content="Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded.">
+  <meta property="og:description" content="Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded." data-i18n-content="Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -30,7 +30,9 @@
   <!-- app.js imports these; fetch them now instead of one level at a time -->
   <link rel="modulepreload" href="js/files.js">
   <link rel="modulepreload" href="js/format.js">
+  <link rel="modulepreload" href="js/i18n.js">
   <link rel="modulepreload" href="js/kdf.js">
+  <link rel="modulepreload" href="js/locales/de.js">
   <link rel="modulepreload" href="js/passphrase.js">
   <link rel="modulepreload" href="js/seal.js">
   <link rel="modulepreload" href="js/sink.js">
@@ -39,7 +41,7 @@
   <link rel="modulepreload" href="js/zip.js">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to VAULT</a>
+  <a class="skip-link" href="#main"><span data-i18n="Skip to VAULT">Skip to VAULT</span></a>
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 7.6-1.8"/></symbol>
@@ -54,17 +56,21 @@
   </svg>
 
   <div class="drop-overlay" id="dropOverlay" hidden>
-    <p class="drop-overlay-text" id="dropText">Drop to choose</p>
+    <p class="drop-overlay-text" id="dropText"><span data-i18n="Drop to choose">Drop to choose</span></p>
   </div>
 
   <header class="topbar">
-    <a class="brand" href="./" aria-label="VAULT home">
+    <a class="brand" href="./" aria-label="VAULT home" data-i18n-aria-label="VAULT home">
       <svg class="logo" aria-hidden="true" focusable="false"><use href="#logo"/></svg>
       <span class="wordmark">VAULT</span>
     </a>
     <div class="topbar-end">
-      <button type="button" class="text-btn" id="themeBtn" data-theme-cycle>Theme: <span data-theme-name>Auto</span></button>
-      <a class="text-link" href="https://github.com/polius/vault" rel="noopener" target="_blank">Source</a>
+      <select id="language" class="language-select" aria-label="Language" title="Change language on the start screen" data-i18n-aria-label="Language" data-i18n-title="Change language on the start screen">
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
+      <button type="button" class="text-btn" id="themeBtn" data-theme-cycle><span data-i18n="Theme:">Theme:</span> <span data-theme-name><span data-i18n="Auto">Auto</span></span></button>
+      <a class="text-link" href="https://github.com/polius/vault" rel="noopener" target="_blank"><span data-i18n="Source">Source</span></a>
     </div>
   </header>
 
@@ -73,26 +79,26 @@
       <div class="notice notice-error" role="alert">
         <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
         <div>
-          <h1 id="insecureTitle">VAULT needs a secure connection</h1>
-          <p>Browsers only provide the encryption tools VAULT uses on HTTPS pages or on <code>localhost</code>. This page was opened over plain HTTP, so it can't encrypt or decrypt anything.</p>
-          <p>Open it over HTTPS instead. If you host VAULT yourself, the <a href="https://github.com/polius/vault#run-it-with-https" rel="noopener" target="_blank">HTTPS setup guide</a> takes about five minutes.</p>
+          <h1 id="insecureTitle"><span data-i18n="VAULT needs a secure connection">VAULT needs a secure connection</span></h1>
+          <p><span data-i18n="Browsers only provide the encryption tools VAULT uses on HTTPS pages or on">Browsers only provide the encryption tools VAULT uses on HTTPS pages or on</span> <code>localhost</code><span data-i18n=". This page was opened over plain HTTP, so it can't encrypt or decrypt anything.">. This page was opened over plain HTTP, so it can't encrypt or decrypt anything.</span></p>
+          <p><span data-i18n="Open it over HTTPS instead. If you host VAULT yourself, the">Open it over HTTPS instead. If you host VAULT yourself, the</span> <a href="https://github.com/polius/vault#run-it-with-https" rel="noopener" target="_blank"><span data-i18n="HTTPS setup guide">HTTPS setup guide</span></a> <span data-i18n="takes about five minutes.">takes about five minutes.</span></p>
         </div>
       </div>
     </section>
 
     <!-- Two columns: the work on the left, the file's seal and what protects it on the right. -->
     <div class="stage" id="stage">
-      <section class="app" id="app" aria-label="Encrypt or decrypt" data-mode="encrypt">
+      <section class="app" id="app" aria-label="Encrypt or decrypt" data-mode="encrypt" data-i18n-aria-label="Encrypt or decrypt">
         <div class="intro">
-          <h1>Lock a file with a password.</h1>
-          <p class="lede">It never leaves this device.</p>
+          <h1><span data-i18n="Lock a file with a password.">Lock a file with a password.</span></h1>
+          <p class="lede"><span data-i18n="It never leaves this device.">It never leaves this device.</span></p>
         </div>
 
         <!-- The file: a word that names the state, then the name and size. -->
-        <h1 class="state-title" id="stateTitle" tabindex="-1" hidden>Encrypt</h1>
+        <h1 class="state-title" id="stateTitle" tabindex="-1" hidden><span data-i18n="Encrypt">Encrypt</span></h1>
         <div class="bar" id="bar" data-state="empty">
           <span class="bar-name" id="selName" dir="auto"></span>
-          <button type="button" class="icon-btn bar-clear" id="clearBtn" aria-label="Remove selection" title="Remove selection"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <button type="button" class="icon-btn bar-clear" id="clearBtn" aria-label="Remove selection" title="Remove selection" data-i18n-aria-label="Remove selection" data-i18n-title="Remove selection"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
           <span class="bar-meta" id="selMeta"></span>
         </div>
 
@@ -100,15 +106,15 @@
         <div class="pick" id="pick">
           <div class="tray">
             <div>
-              <p class="tray-title"><span class="fine">Drop files or a folder here</span><span class="coarse">Choose files or a folder</span></p>
-              <p class="tray-sub"><span class="fine">or choose them yourself</span><span class="coarse">to encrypt them on this device</span></p>
+              <p class="tray-title"><span class="fine"><span data-i18n="Drop files or a folder here">Drop files or a folder here</span></span><span class="coarse"><span data-i18n="Choose files or a folder">Choose files or a folder</span></span></p>
+              <p class="tray-sub"><span class="fine"><span data-i18n="or choose them yourself">or choose them yourself</span></span><span class="coarse"><span data-i18n="to encrypt them on this device">to encrypt them on this device</span></span></p>
             </div>
             <div class="actions">
-              <button type="button" class="btn btn-lock" id="pickFilesBtn">Choose files</button>
-              <button type="button" class="btn btn-ghost" id="pickFolderBtn">Choose a folder</button>
+              <button type="button" class="btn btn-lock" id="pickFilesBtn"><span data-i18n="Choose files">Choose files</span></button>
+              <button type="button" class="btn btn-ghost" id="pickFolderBtn"><span data-i18n="Choose a folder">Choose a folder</span></button>
             </div>
           </div>
-          <p class="help">Have a <b>.vault</b> file? <span class="fine">Drop it here</span><span class="coarse">Choose it</span> to decrypt it.</p>
+          <p class="help"><span data-i18n="Have a">Have a</span> <b>.vault</b> <span data-i18n="file?">file?</span> <span class="fine"><span data-i18n="Drop it here">Drop it here</span></span><span class="coarse"><span data-i18n="Choose it">Choose it</span></span> <span data-i18n="to decrypt it.">to decrypt it.</span></p>
           <p class="pick-error help error" id="pickError" role="alert" hidden></p>
           <input type="file" id="pickFiles" multiple class="visually-hidden" tabindex="-1" aria-hidden="true">
           <input type="file" id="pickFolder" webkitdirectory class="visually-hidden" tabindex="-1" aria-hidden="true">
@@ -117,7 +123,7 @@
         <!-- 2. Selected: configure -->
         <div class="job" id="job" hidden>
           <details class="file-list" id="fileList" hidden>
-            <summary id="fileListSummary">Show files</summary>
+            <summary id="fileListSummary"><span data-i18n="Show files">Show files</span></summary>
             <ul id="fileListItems"></ul>
           </details>
           <p class="vault-info" id="vaultInfo" hidden></p>
@@ -126,14 +132,14 @@
             <input type="text" name="username" autocomplete="username" value="VAULT file" class="visually-hidden" tabindex="-1" aria-hidden="true">
             <div class="field">
               <div class="label-row">
-                <label for="encPwd">Password</label>
-                <span class="caps" id="encCaps" hidden>Caps Lock is on</span>
-                <button type="button" class="link-btn" id="genLink">Generate a strong passphrase</button>
+                <label for="encPwd"><span data-i18n="Password">Password</span></label>
+                <span class="caps" id="encCaps" hidden><span data-i18n="Caps Lock is on">Caps Lock is on</span></span>
+                <button type="button" class="link-btn" id="genLink"><span data-i18n="Generate a strong passphrase">Generate a strong passphrase</span></button>
               </div>
               <div class="input-row">
                 <input type="password" id="encPwd" name="password" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-describedby="strengthText encPwdHelp">
-                <button type="button" class="icon-btn" id="genBtn" aria-label="Generate a passphrase" title="Generate a passphrase"><svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg></button>
-                <button type="button" class="icon-btn" id="encShow" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+                <button type="button" class="icon-btn" id="genBtn" aria-label="Generate a passphrase" title="Generate a passphrase" data-i18n-aria-label="Generate a passphrase" data-i18n-title="Generate a passphrase"><svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg></button>
+                <button type="button" class="icon-btn" id="encShow" aria-label="Show password" aria-pressed="false" title="Show password" data-i18n-aria-label="Show password" data-i18n-title="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
               </div>
               <div class="meter" id="meter" data-empty="true">
                 <div class="meter-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -142,24 +148,24 @@
             </div>
             <div class="generated" id="generated" hidden>
               <p class="generated-phrase" id="genPhrase"></p>
-              <p class="generated-note">8 random words, about 103 bits. <b>Store it in a password manager before you continue.</b> It can't be recovered.</p>
-              <button type="button" class="btn btn-small" id="copyBtn"><span>Copy</span></button>
+              <p class="generated-note"><span data-i18n="8 random words, about 103 bits.">8 random words, about 103 bits.</span> <b><span data-i18n="Store it in a password manager before you continue.">Store it in a password manager before you continue.</span></b> <span data-i18n="It can't be recovered.">It can't be recovered.</span></p>
+              <button type="button" class="btn btn-small" id="copyBtn"><span><span data-i18n="Copy">Copy</span></span></button>
             </div>
             <div class="field" id="confirmField">
-              <label for="encPwd2">Confirm password</label>
+              <label for="encPwd2"><span data-i18n="Confirm password">Confirm password</span></label>
               <div class="input-row">
                 <input type="password" id="encPwd2" name="confirm" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-describedby="confirmHelp">
               </div>
               <p class="help reserve" id="confirmHelp"></p>
             </div>
             <div class="actions">
-              <button type="submit" class="btn btn-lock" id="encGo"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Encrypt</span></button>
+              <button type="submit" class="btn btn-lock" id="encGo"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><span data-i18n="Encrypt">Encrypt</span></span></button>
               <span class="action-note" id="saveAs"></span>
             </div>
-            <p class="help" id="encPwdHelp">There is no password recovery. If you lose it, the file can't be opened.</p>
+            <p class="help" id="encPwdHelp"><span data-i18n="There is no password recovery. If you lose it, the file can't be opened.">There is no password recovery. If you lose it, the file can't be opened.</span></p>
             <details class="options">
-              <summary>Options</summary>
-              <label class="check"><input type="checkbox" id="hideName"><span>Give the encrypted file a neutral name <span class="muted">(for example <code id="hideNameExample">vault-2026-10-25-3f9a1c.vault</code>)</span></span></label>
+              <summary><span data-i18n="Options">Options</span></summary>
+              <label class="check"><input type="checkbox" id="hideName"><span><span data-i18n="Give the encrypted file a neutral name">Give the encrypted file a neutral name</span> <span class="muted"><span data-i18n="(for example">(for example</span> <code id="hideNameExample">vault-2026-10-25-3f9a1c.vault</code>)</span></span></label>
             </details>
           </form>
 
@@ -167,17 +173,17 @@
             <input type="text" name="username" autocomplete="username" value="VAULT file" class="visually-hidden" tabindex="-1" aria-hidden="true">
             <div class="field">
               <div class="label-row">
-                <label for="decPwd">Password</label>
-                <span class="caps" id="decCaps" hidden>Caps Lock is on</span>
+                <label for="decPwd"><span data-i18n="Password">Password</span></label>
+                <span class="caps" id="decCaps" hidden><span data-i18n="Caps Lock is on">Caps Lock is on</span></span>
               </div>
               <div class="input-row">
                 <input type="password" id="decPwd" name="password" autocomplete="current-password" spellcheck="false" autocapitalize="off">
-                <button type="button" class="icon-btn" id="decShow" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+                <button type="button" class="icon-btn" id="decShow" aria-label="Show password" aria-pressed="false" title="Show password" data-i18n-aria-label="Show password" data-i18n-title="Show password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
               </div>
             </div>
             <div class="actions">
-              <button type="submit" class="btn btn-lock" id="decGo"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg><span>Decrypt</span></button>
-              <span class="action-note" id="decNote">reveals the original name</span>
+              <button type="submit" class="btn btn-lock" id="decGo"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg><span><span data-i18n="Decrypt">Decrypt</span></span></button>
+              <span class="action-note" id="decNote"><span data-i18n="reveals the original name">reveals the original name</span></span>
             </div>
           </form>
 
@@ -194,12 +200,12 @@
           <div class="run">
             <p class="work-pct" id="workPct" aria-hidden="true"></p>
             <div class="run-text">
-              <p class="work-phase" id="workPhase">Starting…</p>
+              <p class="work-phase" id="workPhase"><span data-i18n="Starting…">Starting…</span></p>
               <p class="work-stats" id="workStats"></p>
             </div>
           </div>
           <div class="track" id="progress" role="progressbar" aria-labelledby="workPhase" aria-valuemin="0" aria-valuemax="100" hidden><span class="track-fill"></span></div>
-          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="button" class="btn btn-ghost" id="cancelBtn"><span data-i18n="Cancel">Cancel</span></button>
         </div>
 
         <!-- 4. Done -->
@@ -207,8 +213,8 @@
           <p class="done-meta" id="doneMeta"></p>
           <div class="done-detail" id="doneDetail"></div>
           <div class="done-actions">
-            <button type="button" class="btn btn-second" id="againBtn">Encrypt or decrypt another file</button>
-            <button type="button" class="btn btn-ghost" id="downloadAgain" hidden>Download again</button>
+            <button type="button" class="btn btn-second" id="againBtn"><span data-i18n="Encrypt or decrypt another file">Encrypt or decrypt another file</span></button>
+            <button type="button" class="btn btn-ghost" id="downloadAgain" hidden><span data-i18n="Download again">Download again</span></button>
           </div>
         </div>
 
@@ -219,25 +225,25 @@
         <!-- Drawn by seal.js from the file's salt. Decorative: the words beside it say the same. -->
         <div class="seal" id="seal" data-mode="blank"></div>
         <dl class="plate">
-          <dt>Seal no.</dt>
-          <dd id="sealNo" class="wait">Drawn when the file is encrypted</dd>
-          <dt>Cipher</dt>
-          <dd>AES-256-GCM in 1 MiB pieces</dd>
-          <dt>Key</dt>
-          <dd id="plateKey">Argon2id, 64 MiB, 3 passes</dd>
-          <dt>Uploads</dt>
-          <dd>None. Everything happens in this tab.</dd>
+          <dt><span data-i18n="Seal no.">Seal no.</span></dt>
+          <dd id="sealNo" class="wait"><span data-i18n="Drawn when the file is encrypted">Drawn when the file is encrypted</span></dd>
+          <dt><span data-i18n="Cipher">Cipher</span></dt>
+          <dd><span data-i18n="AES-256-GCM in 1 MiB pieces">AES-256-GCM in 1 MiB pieces</span></dd>
+          <dt><span data-i18n="Key">Key</span></dt>
+          <dd id="plateKey"><span data-i18n="Argon2id, 64 MiB, 3 passes">Argon2id, 64 MiB, 3 passes</span></dd>
+          <dt><span data-i18n="Uploads">Uploads</span></dt>
+          <dd><span data-i18n="None. Everything happens in this tab.">None. Everything happens in this tab.</span></dd>
         </dl>
         <details class="how" id="how">
-          <summary>How VAULT protects your files</summary>
+          <summary><span data-i18n="How VAULT protects your files">How VAULT protects your files</span></summary>
           <ul>
-            <li><b>Nothing leaves this tab.</b> There are no uploads, no analytics and no third-party code. You can check the source on GitHub.</li>
-            <li><b>Slow to guess.</b> Your password goes through Argon2id with 64 MiB of memory and 3 passes, which makes every guess expensive, even on GPUs.</li>
-            <li><b>Tamper-evident.</b> Files are encrypted with AES-256-GCM in 1 MiB pieces. Each piece is authenticated together with its position and the file header, so any change, reordering or truncation is detected.</li>
-            <li><b>Private metadata.</b> The original file name and size are encrypted too. Several files or a folder are packed into one ZIP before encryption.</li>
-            <li><b>One seal per file.</b> The pattern and its number are drawn from the random salt stored in the file's header. They identify the file and reveal nothing about its contents.</li>
+            <li><b><span data-i18n="Nothing leaves this tab.">Nothing leaves this tab.</span></b> <span data-i18n="There are no uploads, no analytics and no third-party code. You can check the source on GitHub.">There are no uploads, no analytics and no third-party code. You can check the source on GitHub.</span></li>
+            <li><b><span data-i18n="Slow to guess.">Slow to guess.</span></b> <span data-i18n="Your password goes through Argon2id with 64 MiB of memory and 3 passes, which makes every guess expensive, even on GPUs.">Your password goes through Argon2id with 64 MiB of memory and 3 passes, which makes every guess expensive, even on GPUs.</span></li>
+            <li><b><span data-i18n="Tamper-evident.">Tamper-evident.</span></b> <span data-i18n="Files are encrypted with AES-256-GCM in 1 MiB pieces. Each piece is authenticated together with its position and the file header, so any change, reordering or truncation is detected.">Files are encrypted with AES-256-GCM in 1 MiB pieces. Each piece is authenticated together with its position and the file header, so any change, reordering or truncation is detected.</span></li>
+            <li><b><span data-i18n="Private metadata.">Private metadata.</span></b> <span data-i18n="The original file name and size are encrypted too. Several files or a folder are packed into one ZIP before encryption.">The original file name and size are encrypted too. Several files or a folder are packed into one ZIP before encryption.</span></li>
+            <li><b><span data-i18n="One seal per file.">One seal per file.</span></b> <span data-i18n="The pattern and its number are drawn from the random salt stored in the file's header. They identify the file and reveal nothing about its contents.">The pattern and its number are drawn from the random salt stored in the file's header. They identify the file and reveal nothing about its contents.</span></li>
           </ul>
-          <p><a href="https://github.com/polius/vault/blob/main/FORMAT.md" rel="noopener" target="_blank">Read the file format specification</a></p>
+          <p><a href="https://github.com/polius/vault/blob/main/FORMAT.md" rel="noopener" target="_blank"><span data-i18n="Read the file format specification">Read the file format specification</span></a></p>
         </details>
       </div>
     </div>
@@ -247,11 +253,11 @@
     <div class="band" id="band"></div>
     <div class="footer-row">
       <p class="footer-about">
-        <a href="https://github.com/polius/vault/blob/main/LICENSE" rel="noopener" target="_blank">Open source, MIT</a>
+        <a href="https://github.com/polius/vault/blob/main/LICENSE" rel="noopener" target="_blank"><span data-i18n="Open source, MIT">Open source, MIT</span></a>
         <span aria-hidden="true">·</span>
         <a href="https://github.com/polius/vault/releases" rel="noopener" target="_blank" id="version">v2.1.5</a>
       </p>
-      <p class="footer-micro">Encrypted in your browser · nothing is uploaded</p>
+      <p class="footer-micro"><span data-i18n="Encrypted in your browser · nothing is uploaded">Encrypted in your browser · nothing is uploaded</span></p>
     </div>
   </footer>
 </body>
