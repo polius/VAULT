@@ -260,6 +260,7 @@ code {
 
 .topbar-end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 20px;
   font-size: 13.5px;

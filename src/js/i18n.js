@@ -14,7 +14,7 @@ export function t(source, ...values) {
     typeof source === 'string'
       ? source
       : source.reduce((key, part, index) => key + (index ? `{${index - 1}}` : '') + part, '');
-  const message = (locale === 'de' ? de[key] : undefined) ?? key;
+  const message = (locale === 'de' && Object.hasOwn(de, key) ? de[key] : undefined) ?? key;
   return message.replace(/\{(\d+)\}/g, (match, index) => (index < values.length ? String(values[index]) : match));
 }
 
