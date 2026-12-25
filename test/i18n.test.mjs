@@ -62,10 +62,7 @@ describe('UI languages', () => {
       [2e9, 'etwa 2 Milliarden Jahren'],
     ]) {
       assert.equal(meterPhrase(years * year), `in ${phrase} zu erraten`);
-      assert.equal(
-        attackerSentence(years * year),
-        `Ein gut ausgestatteter Angreifer könnte es in ${phrase} erraten.`,
-      );
+      assert.equal(attackerSentence(years * year), `Ein gut ausgestatteter Angreifer könnte es in ${phrase} erraten.`);
     }
     setLocale('en');
   });
