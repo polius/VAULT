@@ -1,0 +1,227 @@
+// German UI translations. {0}, {1}, … are replaced with runtime values.
+export const de = {
+  'VAULT · Encrypt files in your browser': 'VAULT · Dateien im Browser verschlüsseln',
+  'Encrypt and decrypt files with a password, entirely in your browser. Nothing is uploaded.':
+    'Dateien mit einem Passwort direkt im Browser ver- und entschlüsseln. Es wird nichts hochgeladen.',
+  'Skip to VAULT': 'Zu VAULT springen',
+  'Drop to choose': 'Zum Auswählen ablegen',
+  'VAULT home': 'VAULT Startseite',
+  'Theme:': 'Design:',
+  Auto: 'Automatisch',
+  Light: 'Hell',
+  Dark: 'Dunkel',
+  Source: 'Quellcode',
+  'VAULT needs a secure connection': 'VAULT benötigt eine sichere Verbindung',
+  'Browsers only provide the encryption tools VAULT uses on HTTPS pages or on':
+    'Browser stellen die von VAULT benötigten Verschlüsselungsfunktionen nur auf HTTPS-Seiten oder auf',
+  ". This page was opened over plain HTTP, so it can't encrypt or decrypt anything.":
+    '. Diese Seite wurde über HTTP geöffnet und kann daher nichts ver- oder entschlüsseln.',
+  'Open it over HTTPS instead. If you host VAULT yourself, the':
+    'Öffne die Seite über HTTPS. Wenn du VAULT selbst betreibst, dauert die',
+  'HTTPS setup guide': 'Anleitung zur HTTPS-Einrichtung',
+  'takes about five minutes.': 'etwa fünf Minuten.',
+  'Encrypt or decrypt': 'Verschlüsseln oder entschlüsseln',
+  'Lock a file with a password.': 'Schütze eine Datei mit einem Passwort.',
+  'It never leaves this device.': 'Sie verlässt dieses Gerät nicht.',
+  Encrypt: 'Verschlüsseln',
+  Decrypt: 'Entschlüsseln',
+  'Remove selection': 'Auswahl entfernen',
+  'Drop files or a folder here': 'Dateien oder einen Ordner hier ablegen',
+  'Choose files or a folder': 'Dateien oder einen Ordner auswählen',
+  'or choose them yourself': 'oder selbst auswählen',
+  'to encrypt them on this device': 'zum Verschlüsseln auf diesem Gerät',
+  'Choose files': 'Dateien auswählen',
+  'Choose a folder': 'Ordner auswählen',
+  'Have a': 'Hast Du eine',
+  'file?': 'Datei?',
+  'Drop it here': 'Lege sie hier ab',
+  'Choose it': 'Wähle sie aus',
+  'to decrypt it.': 'zum Entschlüsseln.',
+  'Show files': 'Dateien anzeigen',
+  'Hide files': 'Dateien ausblenden',
+  Password: 'Passwort',
+  'Caps Lock is on': 'Feststelltaste ist aktiv',
+  'Generate a strong passphrase': 'Starke Passphrase erzeugen',
+  'Generate a passphrase': 'Passphrase erzeugen',
+  'Show password': 'Passwort anzeigen',
+  'Hide password': 'Passwort verbergen',
+  '8 random words, about 103 bits.': '8 zufällige Wörter, etwa 103 Bit.',
+  'Store it in a password manager before you continue.': 'Speichere sie vor dem Fortfahren in einem Passwortmanager.',
+  "It can't be recovered.": 'Sie kann nicht wiederhergestellt werden.',
+  Copy: 'Kopieren',
+  Copied: 'Kopiert',
+  'Confirm password': 'Passwort bestätigen',
+  "There is no password recovery. If you lose it, the file can't be opened.":
+    'Das Passwort lässt sich nicht wiederherstellen. Geht es verloren, kann die Datei nicht geöffnet werden.',
+  Options: 'Optionen',
+  'Give the encrypted file a neutral name': 'Der verschlüsselten Datei einen neutralen Namen geben',
+  '(for example': '(zum Beispiel',
+  'reveals the original name': 'zeigt den ursprünglichen Namen',
+  'Starting…': 'Wird gestartet …',
+  Cancel: 'Abbrechen',
+  'Encrypt or decrypt another file': 'Weitere Datei ver- oder entschlüsseln',
+  'Download again': 'Erneut herunterladen',
+  'Download them again': 'Erneut herunterladen',
+  'Seal no.': 'Siegel Nr.',
+  'Drawn when the file is encrypted': 'Wird beim Verschlüsseln erzeugt',
+  Cipher: 'Verschlüsselung',
+  'AES-256-GCM in 1 MiB pieces': 'AES-256-GCM in 1-MiB-Blöcken',
+  Key: 'Schlüssel',
+  'Argon2id, 64 MiB, 3 passes': 'Argon2id, 64 MiB, 3 Durchläufe',
+  Uploads: 'Uploads',
+  'None. Everything happens in this tab.': 'Keine. Alles geschieht in diesem Tab.',
+  'How VAULT protects your files': 'So schützt VAULT deine Dateien',
+  'Nothing leaves this tab.': 'Nichts verlässt diesen Tab.',
+  'There are no uploads, no analytics and no third-party code. You can check the source on GitHub.':
+    'Es gibt keine Uploads, keine Analyse und keinen Code von Drittanbietern. Du kannst den Quellcode auf GitHub prüfen.',
+  'Slow to guess.': 'Schwer zu erraten.',
+  'Your password goes through Argon2id with 64 MiB of memory and 3 passes, which makes every guess expensive, even on GPUs.':
+    'Dein Passwort wird mit Argon2id, 64 MiB Arbeitsspeicher und 3 Durchläufen verarbeitet. Dadurch kostet jeder Rateversuch Zeit und Rechenleistung, auch auf GPUs.',
+  'Tamper-evident.': 'Manipulationen werden erkannt.',
+  'Files are encrypted with AES-256-GCM in 1 MiB pieces. Each piece is authenticated together with its position and the file header, so any change, reordering or truncation is detected.':
+    'Dateien werden mit AES-256-GCM in 1-MiB-Blöcken verschlüsselt. Jeder Block wird zusammen mit seiner Position und dem Dateikopf authentifiziert. Änderungen, Umordnungen und Kürzungen werden erkannt.',
+  'Private metadata.': 'Private Metadaten.',
+  'The original file name and size are encrypted too. Several files or a folder are packed into one ZIP before encryption.':
+    'Auch ursprünglicher Dateiname und Größe werden verschlüsselt. Mehrere Dateien oder ein Ordner werden zuvor in ein ZIP-Archiv gepackt.',
+  'One seal per file.': 'Ein Siegel pro Datei.',
+  "The pattern and its number are drawn from the random salt stored in the file's header. They identify the file and reveal nothing about its contents.":
+    'Muster und Nummer entstehen aus dem zufälligen Salt im Dateikopf. Sie identifizieren die Datei und verraten nichts über ihren Inhalt.',
+  'Read the file format specification': 'Spezifikation des Dateiformats lesen',
+  'Open source, MIT': 'Open Source, MIT',
+  'Encrypted in your browser · nothing is uploaded': 'Im Browser verschlüsselt · nichts wird hochgeladen',
+  'Very weak': 'Sehr schwach',
+  Weak: 'Schwach',
+  Fair: 'Mittel',
+  Strong: 'Stark',
+  'Very strong': 'Sehr stark',
+  'Cancelled. Nothing was saved.': 'Abgebrochen. Es wurde nichts gespeichert.',
+  "This isn't a VAULT file.": 'Dies ist keine VAULT-Datei.',
+  'This file was made by a newer version of VAULT. Update VAULT to open it.':
+    'Diese Datei wurde mit einer neueren VAULT-Version erstellt. Aktualisiere VAULT, um sie zu öffnen.',
+  'This looks like a VAULT file, but its header is damaged, so it can’t be opened.':
+    'Dies sieht wie eine VAULT-Datei aus, aber ihr Dateikopf ist beschädigt. Sie kann daher nicht geöffnet werden.',
+  'Wrong password, or the file is damaged.': 'Falsches Passwort oder beschädigte Datei.',
+  'Wrong password. Check it and try again.': 'Falsches Passwort. Prüfe es und versuche es erneut.',
+  'The file is damaged or was changed after it was encrypted. The partial output was discarded.':
+    'Die Datei ist beschädigt oder wurde nach dem Verschlüsseln verändert. Die Teilausgabe wurde verworfen.',
+  'The file is damaged or was changed after it was encrypted, so it can’t be opened.':
+    'Die Datei ist beschädigt oder wurde nach dem Verschlüsseln verändert und kann nicht geöffnet werden.',
+  'This is an empty file from VAULT 1.x. That version didn’t protect empty files, so the password can’t be checked.':
+    'Dies ist eine leere Datei aus VAULT 1.x. Diese Version schützte leere Dateien nicht, daher lässt sich das Passwort nicht prüfen.',
+  'A file changed while VAULT was reading it. Try again once it has finished changing.':
+    'Eine Datei wurde beim Lesen verändert. Versuche es erneut, sobald die Änderung abgeschlossen ist.',
+  'There isn’t enough free disk space to save the result.':
+    'Es ist nicht genügend freier Speicherplatz für das Ergebnis vorhanden.',
+  'A file couldn’t be read. It may have been moved, deleted or locked by another app.':
+    'Eine Datei konnte nicht gelesen werden. Sie wurde möglicherweise verschoben, gelöscht oder von einer anderen Anwendung gesperrt.',
+  'Deriving a key from your password…': 'Schlüssel wird aus deinem Passwort abgeleitet …',
+  'Checking the password…': 'Passwort wird geprüft …',
+  'This takes a moment on purpose: it makes guessing passwords slow.':
+    'Das dauert absichtlich etwas länger und erschwert das Erraten von Passwörtern.',
+  'The passwords don’t match.': 'Die Passwörter stimmen nicht überein.',
+  'The passwords match.': 'Die Passwörter stimmen überein.',
+  'Type the password again to confirm it.': 'Gib das Passwort zur Bestätigung erneut ein.',
+  'Enter a password, or generate a passphrase.': 'Gib ein Passwort ein oder erzeuge eine Passphrase.',
+  'Have you saved this passphrase? VAULT forgets it as soon as the file is encrypted, and nobody can recover it.':
+    'Hast du die Passphrase gespeichert? VAULT vergisst sie nach dem Verschlüsseln. Sie lässt sich nicht wiederherstellen.',
+  'Your original files are unchanged. Delete them yourself if you only want to keep the encrypted copy.':
+    'Deine Originaldateien bleiben unverändert. Lösche sie selbst, wenn du nur die verschlüsselte Kopie behalten möchtest.',
+  'Your original file is unchanged. Delete it yourself if you only want to keep the encrypted copy.':
+    'Deine Originaldatei bleibt unverändert. Lösche sie selbst, wenn du nur die verschlüsselte Kopie behalten möchtest.',
+  'Without the password, nobody can open it, not even you.':
+    'Ohne das Passwort kann niemand die Datei öffnen, auch du nicht.',
+  'Your browser needs one more click before it can show the save dialog.':
+    'Dein Browser benötigt einen weiteren Klick, um den Speicherdialog anzuzeigen.',
+  'Choose where to save': 'Speicherort auswählen',
+  'Enter the password this file was encrypted with.': 'Gib das Passwort ein, mit dem diese Datei verschlüsselt wurde.',
+  'Continue anyway': 'Trotzdem fortfahren',
+  'Copy passphrase': 'Passphrase kopieren',
+  'I saved it. Encrypt': 'Gespeichert. Verschlüsseln',
+  'Use a generated passphrase': 'Erzeugte Passphrase verwenden',
+  'Encrypt anyway': 'Trotzdem verschlüsseln',
+  'Encrypt these files into one instead': 'Stattdessen diese Dateien gemeinsam verschlüsseln',
+  'Encrypt this file again instead': 'Stattdessen diese Datei erneut verschlüsseln',
+  'Decrypt them instead': 'Stattdessen entschlüsseln',
+  'Decrypt it instead': 'Stattdessen entschlüsseln',
+  'Started again with what you dropped: .vault files are decrypted on their own.':
+    'Die abgelegten Dateien wurden neu ausgewählt. .vault-Dateien werden einzeln entschlüsselt.',
+  'Wait for the current file to finish, or cancel it first.':
+    'Warte, bis die aktuelle Datei fertig ist, oder brich den Vorgang zuerst ab.',
+  'That folder is empty. There is nothing to encrypt.': 'Dieser Ordner ist leer. Es gibt nichts zu verschlüsseln.',
+  'Passphrase copied to the clipboard.': 'Passphrase in die Zwischenablage kopiert.',
+  'Passphrase generated and shown below the password field. Store it before you continue.':
+    'Die Passphrase wurde erzeugt und steht unter dem Passwortfeld. Speichere sie vor dem Fortfahren.',
+  'Saved where you chose': 'Am gewählten Ort gespeichert',
+  'Sent to your browser’s downloads': 'An die Downloads des Browsers übergeben',
+  'Made with an older VAULT format. Encrypt it again to upgrade it.':
+    'Mit einem älteren VAULT-Format erstellt. Verschlüssele die Datei erneut, um sie zu aktualisieren.',
+  'Cancelling…': 'Wird abgebrochen …',
+  Encrypted: 'Verschlüsselt',
+  Decrypted: 'Entschlüsselt',
+  Encrypting: 'Wird verschlüsselt',
+  Decrypting: 'Wird entschlüsselt',
+  'empty folder': 'Leerer Ordner',
+  Remove: 'Entfernen',
+  'Press ⌘C': '⌘C drücken',
+  'Press Ctrl+C': 'Strg+C drücken',
+  'Drop to add': 'Zum Hinzufügen ablegen',
+  'Drop to replace': 'Zum Ersetzen ablegen',
+  'Argon2id, {0} MiB, {1} {2}': 'Argon2id, {0} MiB, {1} {2}',
+  'PBKDF2-SHA-512, {0} rounds': 'PBKDF2-SHA-512, {0} Runden',
+  '{0} VAULT files': '{0} VAULT-Dateien',
+  'and {0} more': 'und {0} weitere',
+  'Remove {0}': '{0} entfernen',
+  '{0} VAULT files. Enter their password to open them one after another; each one is saved on its own.':
+    '{0} VAULT-Dateien. Gib ihr Passwort ein, um sie nacheinander zu öffnen. Jede wird einzeln gespeichert.',
+  ' Some were made with VAULT 1.x; encrypt them again afterwards to upgrade them.':
+    ' Einige wurden mit VAULT 1.x erstellt. Verschlüssele sie anschließend erneut, um sie zu aktualisieren.',
+  'A VAULT file. Enter its password to open it. Its original name and size stay hidden until then.':
+    'Eine VAULT-Datei. Gib ihr Passwort ein, um sie zu öffnen. Der ursprüngliche Name und die Größe bleiben bis dahin verborgen.',
+  'Encrypted with VAULT 1.x (format {0}) · original name {1} · {2}. ':
+    'Mit VAULT 1.x verschlüsselt (Format {0}) · Originalname {1} · {2}. ',
+  'This early format is less resistant to tampering. After opening it, encrypt it again to upgrade it.':
+    'Dieses frühe Format erkennt Manipulationen weniger zuverlässig. Verschlüssele die Datei nach dem Öffnen erneut, um sie zu aktualisieren.',
+  'After opening it, you can encrypt it again to upgrade to the current, stronger format.':
+    'Nach dem Öffnen kannst du die Datei erneut verschlüsseln und damit auf das aktuelle, stärkere Format aktualisieren.',
+  'Decrypt {0} files': '{0} Dateien entschlüsseln',
+  'Encrypt {0} files': '{0} Dateien verschlüsseln',
+  'saves {0}': 'speichert {0}',
+  'Couldn’t read “{0}”. To add a folder, drop it or use Choose a folder.':
+    '„{0}“ konnte nicht gelesen werden. Lege einen Ordner ab oder wähle „Ordner auswählen“.',
+  '{0} selected. Choose a password to encrypt it.': '{0} ausgewählt. Wähle ein Passwort zum Verschlüsseln.',
+  '{0} of {1} files decrypted and saved. “{2}” needs a different password.':
+    '{0} von {1} Dateien entschlüsselt und gespeichert. „{2}“ benötigt ein anderes Passwort.',
+  'This browser can’t save directly to disk here, so VAULT has to hold the whole result ({0}) in memory. That may fail or slow the device down.':
+    'Dieser Browser kann hier nicht direkt auf dem Datenträger speichern. VAULT muss deshalb das gesamte Ergebnis ({0}) im Arbeitsspeicher halten. Das kann fehlschlagen oder das Gerät verlangsamen.',
+  'Decrypting {0} of {1}': 'Entschlüsselt {0} von {1}',
+  'Password correct. Your browser needs one more click to show the save dialog for “{0}”.':
+    'Passwort korrekt. Dein Browser benötigt einen weiteren Klick, um den Speicherdialog für „{0}“ anzuzeigen.',
+  'Save {0}': '{0} speichern',
+  'Saved {0}.': 'Gespeichert: {0}.',
+  'Couldn’t read what was dropped: {0}': 'Das Abgelegte konnte nicht gelesen werden: {0}',
+  'Something went wrong: {0}': 'Ein Fehler ist aufgetreten: {0}',
+  'A file changed while VAULT was reading it: {0}.': 'Eine Datei wurde beim Lesen verändert: {0}.',
+  'Argon2id, {0} MiB, {1} pass': 'Argon2id, {0} MiB, {1} Durchlauf',
+  'Argon2id, {0} MiB, {1} passes': 'Argon2id, {0} MiB, {1} Durchläufe',
+  '{0} selected. Enter the password to decrypt it.': '{0} ausgewählt. Gib das Passwort zum Entschlüsseln ein.',
+  '{0} selected. Enter the password to decrypt them.': '{0} ausgewählt. Gib das Passwort zum Entschlüsseln ein.',
+  'Added {0}. {1} selected.': '{0} hinzugefügt. {1} ausgewählt.',
+  'This password is {0}. {1} Use a longer one or generate a passphrase, or encrypt anyway.':
+    'Dieses Passwort ist {0}. {1} Verwende ein längeres Passwort, erzeuge eine Passphrase oder verschlüssele trotzdem.',
+  '{0} of {1} files decrypted and saved. {2}': '{0} von {1} Dateien entschlüsselt und gespeichert. {2}',
+  '{0} of {1} · {2}/s · {3} left': '{0} von {1} · {2}/s · noch {3}',
+  '{0} · finishing…': '{0} · wird abgeschlossen …',
+  '{0} · a VAULT file': '{0} · eine VAULT-Datei',
+  '{0} · VAULT files': '{0} · VAULT-Dateien',
+  'A ZIP archive with {0} files. Open it to extract them.':
+    'Ein ZIP-Archiv mit {0} Dateien. Öffne es, um sie zu entpacken.',
+  '{0} is a ZIP archive with {1} files. Open it to extract them.':
+    '{0} ist ein ZIP-Archiv mit {1} Dateien. Öffne es, um sie zu entpacken.',
+  Language: 'Sprache',
+  'Change language on the start screen': 'Sprache auf der Startseite ändern',
+  '{0}…': '{0} …',
+  '{0} {1} · VAULT': '{0} {1} · VAULT',
+  '{0}% · {1} {2}': '{0}% · {1} {2}',
+  '{0} file': '{0} Datei',
+  '{0} files': '{0} Dateien',
+};

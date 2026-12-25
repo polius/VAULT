@@ -28,6 +28,7 @@ Nothing is ever uploaded.
 - **Accessible.** Light and dark themes, keyboard and screen-reader friendly.
 
 The `.vault` format is documented in [FORMAT.md](FORMAT.md), and the threat model in [SECURITY.md](SECURITY.md).
+The interface supports English and German. See [localization](docs/localization.md) for translation guidance.
 
 ## Installation
 

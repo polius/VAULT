@@ -3,6 +3,8 @@
 // dictionary word plus a suffix, diceware passphrase, raw characters with
 // repeats and sequences discounted), so popular tricks are not over-rated.
 
+import { getLocale } from './i18n.js';
+
 const LOG2_EFF = Math.log2(7776);
 // Guessing rate against Argon2id (64 MiB, t=3) for a large GPU cluster. A
 // deliberately pessimistic assumption about the attacker.
@@ -154,12 +156,35 @@ export function describeCrackTime(seconds) {
   return 'longer than the age of the universe';
 }
 
+// Keep the estimate independent of the UI language.
+function germanTime(text) {
+  const match = /^about (\d+) (second|minute|hour|day|year|thousand years|million years|billion years)s?$/.exec(text);
+  if (!match) return text;
+  const [, count, unit] = match;
+  if (unit === 'thousand years') return `etwa ${(Number(count) * 1000).toLocaleString('de-DE')} Jahren`;
+  const units = {
+    second: count === '1' ? 'Sekunde' : 'Sekunden',
+    minute: count === '1' ? 'Minute' : 'Minuten',
+    hour: count === '1' ? 'Stunde' : 'Stunden',
+    day: count === '1' ? 'Tag' : 'Tagen',
+    year: count === '1' ? 'Jahr' : 'Jahren',
+    'million years': `${count === '1' ? 'Million' : 'Millionen'} Jahren`,
+    'billion years': `${count === '1' ? 'Milliarde' : 'Milliarden'} Jahren`,
+  };
+  return `etwa ${count} ${units[unit]}`;
+}
+
 // Whole phrases for the two places that show a crack time, so no caller has to
 // glue describeCrackTime() into a template that only fits some of its values.
 
 // The meter, after the label: "Fair · about 3 days to guess".
 export function meterPhrase(seconds) {
   const t = describeCrackTime(seconds);
+  if (getLocale() === 'de') {
+    if (t === 'instantly') return 'sofort zu erraten';
+    if (t === 'longer than the age of the universe') return 'praktisch nicht zu erraten';
+    return `in ${germanTime(t)} zu erraten`;
+  }
   if (t === 'instantly') return 'guessed instantly';
   if (t === 'longer than the age of the universe') return 'beyond any realistic guessing';
   return `${t} to guess`;
@@ -168,6 +193,11 @@ export function meterPhrase(seconds) {
 // The weak-password warning: "A well-equipped attacker could guess it in about 3 days."
 export function attackerSentence(seconds) {
   const t = describeCrackTime(seconds);
+  if (getLocale() === 'de') {
+    if (t === 'instantly') return 'Ein gut ausgestatteter Angreifer könnte es sofort erraten.';
+    if (t === 'longer than the age of the universe') return 'Ein realistischer Angreifer könnte es kaum erraten.';
+    return `Ein gut ausgestatteter Angreifer könnte es in ${germanTime(t)} erraten.`;
+  }
   if (t === 'instantly') return 'A well-equipped attacker could guess it instantly.';
   if (t === 'longer than the age of the universe') return 'No realistic attacker could guess it.';
   return `A well-equipped attacker could guess it in ${t}.`;

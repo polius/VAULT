@@ -4,7 +4,10 @@
 (() => {
   const KEY = 'vault-theme';
   const MODES = ['auto', 'light', 'dark'];
-  const NAMES = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+  const NAMES = {
+    en: { auto: 'Auto', light: 'Light', dark: 'Dark' },
+    de: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' },
+  };
   const root = document.documentElement;
 
   const normal = (mode) => (MODES.includes(mode) ? mode : 'auto');
@@ -13,10 +16,12 @@
     const m = normal(mode);
     if (m === 'auto') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', m);
-    for (const el of document.querySelectorAll('[data-theme-name]')) el.textContent = NAMES[m];
+    const german = root.lang === 'de';
+    const name = NAMES[german ? 'de' : 'en'][m];
+    for (const el of document.querySelectorAll('[data-theme-name]')) el.textContent = name;
     for (const b of document.querySelectorAll('[data-theme-cycle]')) {
       b.dataset.theme = m;
-      b.setAttribute('aria-label', `Theme: ${NAMES[m]}. Change theme`);
+      b.setAttribute('aria-label', german ? `Design: ${name}. Design ändern` : `Theme: ${name}. Change theme`);
     }
   }
 
@@ -25,6 +30,7 @@
     saved = localStorage.getItem(KEY);
   } catch {}
   apply(saved);
+  document.addEventListener('vault:languagechange', () => apply(saved));
 
   document.addEventListener('DOMContentLoaded', () => {
     apply(saved);

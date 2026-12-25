@@ -1,3 +1,4 @@
+import { getLocale, initLocale, t } from './i18n.js';
 // VAULT UI. The page moves through four views: pick -> job -> work -> done.
 // The file's name stays at the top of all but the first, and the seal beside
 // it shows what is happening: blank, being drawn, sealed, or broken open. All
@@ -6,11 +7,11 @@
 import {
   archiveName,
   dedupePaths,
-  formatBytes,
-  formatDuration,
   fromDataTransfer,
   fromFileList,
   neutralName,
+  formatBytes as rawBytes,
+  formatDuration as rawDuration,
   safeFileName,
 } from './files.js';
 import { E, encrypt, encryptedSize, fileSource, inspect, unlock } from './format.js';
@@ -25,7 +26,17 @@ const MEMORY_WARN_BYTES = 512 * 1024 * 1024;
 const MAX_LISTED_FILES = 500;
 // Several selected files are checked for being VAULT files only up to this many.
 const MAX_VAULT_BATCH = 50;
-const BASE_TITLE = document.title;
+initLocale();
+
+function formatBytes(bytes) {
+  const value = rawBytes(bytes);
+  return getLocale() === 'de' ? value.replace('.', ',').replace(/ bytes?$/, ' Byte') : value;
+}
+
+function formatDuration(seconds) {
+  const value = rawDuration(seconds);
+  return getLocale() === 'de' && value === 'less than a second' ? 'weniger als eine Sekunde' : value;
+}
 
 const $ = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
@@ -130,12 +141,13 @@ function announce(text) {
 
 function show(view) {
   state.view = view;
+  $('language').disabled = view !== 'pick';
   ui.main.dataset.view = view;
   for (const v of ['pick', 'job', 'work', 'done']) ui[v].hidden = v !== view;
   ui.progress.hidden = view !== 'work';
   if (view !== 'work') {
     delete ui.bar.dataset.kdf;
-    document.title = BASE_TITLE;
+    document.title = t('VAULT · Encrypt files in your browser');
   }
 }
 
@@ -177,16 +189,16 @@ function setButtonLabel(btn, text) {
 
 function encryptLabel() {
   const n = state.selection?.files.length ?? 0;
-  return n > 1 ? `Encrypt ${n} files` : 'Encrypt';
+  return n > 1 ? t`Encrypt ${n} files` : t('Encrypt');
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n) => (n === 1 ? t`${n} file` : t`${n} files`);
 const sizeOf = (files) => files.reduce((n, f) => n + f.file.size, 0);
 
 // ---------- the file and its seal ----------
 
 const seal = createSeal(ui.seal);
-const DEFAULT_KEY = ui.plateKey.textContent;
+document.addEventListener('vault:languagechange', () => setPlate(null));
 
 // A long name loses its middle, never its extension: the tail never shrinks.
 // Names with right-to-left text stay whole and shorten at the end instead.
@@ -233,13 +245,16 @@ function setBar({ state: s, name = '', meta = '' }) {
 
 // The four lines beside the seal. info: inspect() result of a .vault file, if any.
 function setPlate(info, salt = info?.salt) {
-  ui.sealNo.textContent = salt ? sealNumber(salt) : 'Drawn when the file is encrypted';
+  ui.sealNo.textContent = salt ? sealNumber(salt) : t('Drawn when the file is encrypted');
   ui.sealNo.className = salt ? 'num' : 'wait';
-  if (!info) ui.plateKey.textContent = DEFAULT_KEY;
+  if (!info) ui.plateKey.textContent = t('Argon2id, 64 MiB, 3 passes');
   else if (info.version === 3) {
-    const { m, t } = info.params;
-    ui.plateKey.textContent = `Argon2id, ${Math.round(m / 1024)} MiB, ${t} ${t === 1 ? 'pass' : 'passes'}`;
-  } else ui.plateKey.textContent = `PBKDF2-SHA-512, ${info.params.iterations.toLocaleString('en')} rounds`;
+    const { m, t: passes } = info.params;
+    ui.plateKey.textContent =
+      passes === 1
+        ? t`Argon2id, ${Math.round(m / 1024)} MiB, ${passes} pass`
+        : t`Argon2id, ${Math.round(m / 1024)} MiB, ${passes} passes`;
+  } else ui.plateKey.textContent = t`PBKDF2-SHA-512, ${info.params.iterations.toLocaleString(getLocale())} rounds`;
 }
 
 // The seal follows the selection: a .vault file shows its own, anything else the blank one.
@@ -259,51 +274,56 @@ function setTitle(text) {
 // ---------- errors ----------
 
 function explain(err, context) {
-  if (err?.name === 'AbortError') return { kind: 'info', text: 'Cancelled. Nothing was saved.' };
+  if (err?.name === 'AbortError') return { kind: 'info', text: t('Cancelled. Nothing was saved.') };
   const legacy = state.info && state.info.version < 3;
   switch (err?.code) {
     case E.NOT_VAULT:
-      return { kind: 'error', text: "This isn't a VAULT file." };
+      return { kind: 'error', text: t("This isn't a VAULT file.") };
     case E.UNSUPPORTED:
-      return { kind: 'error', text: 'This file was made by a newer version of VAULT. Update VAULT to open it.' };
+      return { kind: 'error', text: t('This file was made by a newer version of VAULT. Update VAULT to open it.') };
     case E.BAD_HEADER:
-      return { kind: 'error', text: 'This looks like a VAULT file, but its header is damaged, so it can’t be opened.' };
+      return {
+        kind: 'error',
+        text: t('This looks like a VAULT file, but its header is damaged, so it can’t be opened.'),
+      };
     case E.WRONG_PASSWORD:
       return {
         kind: 'error',
-        text: legacy ? 'Wrong password, or the file is damaged.' : 'Wrong password. Check it and try again.',
+        text: legacy ? t('Wrong password, or the file is damaged.') : t('Wrong password. Check it and try again.'),
       };
     case E.CORRUPTED:
       return {
         kind: 'error',
         text:
           context === 'stream'
-            ? 'The file is damaged or was changed after it was encrypted. The partial output was discarded.'
-            : 'The file is damaged or was changed after it was encrypted, so it can’t be opened.',
+            ? t('The file is damaged or was changed after it was encrypted. The partial output was discarded.')
+            : t('The file is damaged or was changed after it was encrypted, so it can’t be opened.'),
       };
     case E.LEGACY_EMPTY:
       return {
         kind: 'error',
-        text: 'This is an empty file from VAULT 1.x. That version didn’t protect empty files, so the password can’t be checked.',
+        text: t(
+          'This is an empty file from VAULT 1.x. That version didn’t protect empty files, so the password can’t be checked.',
+        ),
       };
     case E.SOURCE_CHANGED:
       return {
         kind: 'error',
-        text: 'A file changed while VAULT was reading it. Try again once it has finished changing.',
+        text: t('A file changed while VAULT was reading it. Try again once it has finished changing.'),
       };
     case E.TOO_LARGE:
       return { kind: 'error', text: err.message };
   }
   if (err?.name === 'QuotaExceededError')
-    return { kind: 'error', text: 'There isn’t enough free disk space to save the result.' };
+    return { kind: 'error', text: t('There isn’t enough free disk space to save the result.') };
   if (err?.name === 'NotReadableError' || err?.name === 'NotFoundError')
     return {
       kind: 'error',
-      text: 'A file couldn’t be read. It may have been moved, deleted or locked by another app.',
+      text: t('A file couldn’t be read. It may have been moved, deleted or locked by another app.'),
     };
   if (/grew|shrank/.test(err?.message ?? ''))
-    return { kind: 'error', text: `A file changed while VAULT was reading it: ${err.message}.` };
-  return { kind: 'error', text: `Something went wrong: ${err?.message || err}` };
+    return { kind: 'error', text: t`A file changed while VAULT was reading it: ${err.message}.` };
+  return { kind: 'error', text: t`Something went wrong: ${err?.message || err}` };
 }
 
 // ---------- progress ----------
@@ -330,21 +350,21 @@ function makeProgress(verb, name, salt = null) {
       setPct(0);
       if (salt) seal.start(salt, kind);
       ui.workPhase.textContent =
-        verb === 'Encrypting' ? 'Deriving a key from your password…' : 'Checking the password…';
+        verb === 'Encrypting' ? t('Deriving a key from your password…') : t('Checking the password…');
       ui.workStats.textContent = '';
       ui.progress.removeAttribute('aria-valuenow');
       ui.progress.removeAttribute('aria-valuetext');
-      document.title = `${verb} ${name} · VAULT`;
+      document.title = t`${t(verb)} ${name} · VAULT`;
       // Only worth reading if the phase lasts long enough to read it.
       slowNote = setTimeout(() => {
         if (state.view === 'work' && 'kdf' in ui.bar.dataset)
-          ui.workStats.textContent = 'This takes a moment on purpose: it makes guessing passwords slow.';
+          ui.workStats.textContent = t('This takes a moment on purpose: it makes guessing passwords slow.');
       }, 500);
     } else {
       delete ui.bar.dataset.kdf;
       started = performance.now();
       if (salt) seal.run(salt, kind);
-      ui.workPhase.textContent = `${verb}…`;
+      ui.workPhase.textContent = t`${t(verb)}…`;
       ui.workStats.textContent = '';
       update(0, 1, true);
     }
@@ -361,13 +381,13 @@ function makeProgress(verb, name, salt = null) {
     ui.progress.setAttribute('aria-valuetext', `${rounded}%`);
     setPct(rounded);
     // The tab says how far it got, for people who switch away (audit F8).
-    document.title = `${rounded}% · ${verb} ${name}`;
+    document.title = t`${rounded}% · ${t(verb)} ${name}`;
     const secs = (now - started) / 1000;
     if (secs > 0.5 && done > 0 && done < total) {
       const rate = done / secs;
-      ui.workStats.textContent = `${formatBytes(done)} of ${formatBytes(total)} · ${formatBytes(rate)}/s · ${formatDuration((total - done) / rate)} left`;
+      ui.workStats.textContent = t`${formatBytes(done)} of ${formatBytes(total)} · ${formatBytes(rate)}/s · ${formatDuration((total - done) / rate)} left`;
     } else if (done >= total) {
-      ui.workStats.textContent = `${formatBytes(total)} · finishing…`;
+      ui.workStats.textContent = t`${formatBytes(total)} · finishing…`;
     }
   };
   return { phase, update };
@@ -388,8 +408,8 @@ function renderBar() {
     const many = state.queue.length > 1;
     setBar({
       state: 'sealed',
-      name: many ? `${state.queue.length} VAULT files` : files[0].file.name,
-      meta: `${formatBytes(sizeOf(files))} · ${many ? 'VAULT files' : 'a VAULT file'}`,
+      name: many ? t`${state.queue.length} VAULT files` : files[0].file.name,
+      meta: many ? t`${formatBytes(sizeOf(files))} · VAULT files` : t`${formatBytes(sizeOf(files))} · a VAULT file`,
     });
     return;
   }
@@ -409,7 +429,7 @@ function renderFileList() {
   ui.fileList.hidden = single;
   // Short lists are open from the start; each row can be removed (audit F6).
   ui.fileList.open = !single && files.length + dirs.length <= 8;
-  ui.fileListSummary.textContent = ui.fileList.open ? 'Hide files' : 'Show files';
+  ui.fileListSummary.textContent = ui.fileList.open ? t('Hide files') : t('Show files');
   ui.fileListItems.replaceChildren(
     ...files.slice(0, MAX_LISTED_FILES).map((f, index) => {
       const li = document.createElement('li');
@@ -422,8 +442,8 @@ function renderFileList() {
       size.textContent = formatBytes(f.file.size);
       remove.type = 'button';
       remove.className = 'icon-btn';
-      remove.setAttribute('aria-label', `Remove ${f.path}`);
-      remove.title = 'Remove';
+      remove.setAttribute('aria-label', t`Remove ${f.path}`);
+      remove.title = t('Remove');
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
       svg.setAttribute('class', 'icon');
@@ -438,7 +458,7 @@ function renderFileList() {
   );
   if (files.length > MAX_LISTED_FILES) {
     const li = document.createElement('li');
-    li.textContent = `and ${files.length - MAX_LISTED_FILES} more`;
+    li.textContent = t`and ${files.length - MAX_LISTED_FILES} more`;
     ui.fileListItems.append(li);
   }
   for (const dir of dirs.slice(0, MAX_LISTED_FILES)) {
@@ -448,7 +468,7 @@ function renderFileList() {
     name.className = 'file-path';
     kind.className = 'file-size';
     name.textContent = `${dir}/`;
-    kind.textContent = 'empty folder';
+    kind.textContent = t('empty folder');
     li.append(name, kind);
     ui.fileListItems.append(li);
   }
@@ -467,19 +487,21 @@ function renderVaultInfo() {
   if (state.queue.length > 1) {
     const legacy = state.queue.some((q) => q.info.version < 3);
     el.textContent =
-      `${state.queue.length} VAULT files. Enter their password to open them one after another; each one is saved on its own.` +
-      (legacy ? ' Some were made with VAULT 1.x; encrypt them again afterwards to upgrade them.' : '');
+      t`${state.queue.length} VAULT files. Enter their password to open them one after another; each one is saved on its own.` +
+      (legacy ? t(' Some were made with VAULT 1.x; encrypt them again afterwards to upgrade them.') : '');
     return;
   }
   const { version, legacy } = state.info;
   if (version === 3) {
-    el.textContent = 'A VAULT file. Enter its password to open it. Its original name and size stay hidden until then.';
+    el.textContent = t(
+      'A VAULT file. Enter its password to open it. Its original name and size stay hidden until then.',
+    );
   } else {
     el.textContent =
-      `Encrypted with VAULT 1.x (format ${version}) · original name ${legacy.name} · ${formatBytes(legacy.size)}. ` +
+      t`Encrypted with VAULT 1.x (format ${version}) · original name ${legacy.name} · ${formatBytes(legacy.size)}. ` +
       (version === 1
-        ? 'This early format is less resistant to tampering. After opening it, encrypt it again to upgrade it.'
-        : 'After opening it, you can encrypt it again to upgrade to the current, stronger format.');
+        ? t('This early format is less resistant to tampering. After opening it, encrypt it again to upgrade it.')
+        : t('After opening it, you can encrypt it again to upgrade to the current, stronger format.'));
   }
 }
 
@@ -490,29 +512,29 @@ function renderSwitch() {
   ui.switchMode.textContent =
     state.mode === 'decrypt'
       ? many
-        ? 'Encrypt these files into one instead'
-        : 'Encrypt this file again instead'
+        ? t('Encrypt these files into one instead')
+        : t('Encrypt this file again instead')
       : many
-        ? 'Decrypt them instead'
-        : 'Decrypt it instead';
+        ? t('Decrypt them instead')
+        : t('Decrypt it instead');
 }
 
 // Also names each file to password managers, which otherwise see every file as
 // the same account and offer to overwrite one with the next (audit F13).
 function renderSaveAs() {
   const out = outName();
-  ui.saveAs.textContent = `saves ${out}`;
+  ui.saveAs.textContent = t`saves ${out}`;
   ui.encForm.elements.username.value = out;
   ui.decForm.elements.username.value = state.queue[0]?.file.name ?? 'VAULT file';
 }
 
 function renderJob() {
   const many = state.queue.length > 1;
-  setTitle(state.mode === 'decrypt' ? (many ? `Decrypt ${state.queue.length} files` : 'Decrypt') : 'Encrypt');
+  setTitle(state.mode === 'decrypt' ? (many ? t`Decrypt ${state.queue.length} files` : t('Decrypt')) : t('Encrypt'));
   renderBar();
   ui.decGo.disabled = Boolean(state.infoError);
   setButtonLabel(ui.encGo, encryptLabel());
-  setButtonLabel(ui.decGo, many ? `Decrypt ${state.queue.length} files` : 'Decrypt');
+  setButtonLabel(ui.decGo, many ? t`Decrypt ${state.queue.length} files` : t('Decrypt'));
   renderVaultInfo();
   renderSwitch();
   renderSaveAs();
@@ -581,7 +603,7 @@ async function add(incoming) {
   if (await allVaults(incoming)) {
     await select(incoming);
     if (state.mode === 'decrypt') {
-      const text = 'Started again with what you dropped: .vault files are decrypted on their own.';
+      const text = t('Started again with what you dropped: .vault files are decrypted on their own.');
       setMessage('info', text);
       announce(text);
     }
@@ -594,7 +616,7 @@ async function add(incoming) {
   const dirs = [...new Set([...state.selection.dirs, ...incoming.dirs])];
   const before = state.selection.files.length;
   await select({ files, dirs }, { keepFocus: true });
-  announce(`Added ${plural(files.length - before, 'file')}. ${plural(files.length, 'file')} selected.`);
+  announce(t`Added ${plural(files.length - before)}. ${plural(files.length)} selected.`);
 }
 
 function removeFile(index) {
@@ -609,13 +631,13 @@ function removeFile(index) {
 
 async function select(selection, { keepFocus = false } = {}) {
   if (state.view === 'work') {
-    announce('Wait for the current file to finish, or cancel it first.');
+    announce(t('Wait for the current file to finish, or cancel it first.'));
     return;
   }
   ui.pickError.hidden = true;
   if (!selection.files.length && !selection.dirs.length) {
     if (state.view !== 'pick') reset();
-    ui.pickError.textContent = 'That folder is empty. There is nothing to encrypt.';
+    ui.pickError.textContent = t('That folder is empty. There is nothing to encrypt.');
     ui.pickError.hidden = false;
     return;
   }
@@ -627,7 +649,7 @@ async function select(selection, { keepFocus = false } = {}) {
   } catch {
     const name = state.selection.files[0].file.name;
     if (state.view !== 'pick') reset();
-    ui.pickError.textContent = `Couldn’t read “${name}”. To add a folder, drop it or use Choose a folder.`;
+    ui.pickError.textContent = t`Couldn’t read “${name}”. To add a folder, drop it or use Choose a folder.`;
     ui.pickError.hidden = false;
     state.selection = null;
     return;
@@ -639,8 +661,10 @@ async function select(selection, { keepFocus = false } = {}) {
   const name = ui.selName.textContent;
   announce(
     state.mode === 'decrypt'
-      ? `${name} selected. Enter the password to decrypt ${state.queue.length > 1 ? 'them' : 'it'}.`
-      : `${name} selected. Choose a password to encrypt it.`,
+      ? state.queue.length > 1
+        ? t`${name} selected. Enter the password to decrypt them.`
+        : t`${name} selected. Enter the password to decrypt it.`
+      : t`${name} selected. Choose a password to encrypt it.`,
   );
   (state.mode === 'decrypt' ? ui.decPwd : ui.encPwd).focus();
 }
@@ -682,7 +706,7 @@ function reset() {
 function setShown(btn, inputs, shown) {
   for (const i of inputs) i.type = shown ? 'text' : 'password';
   btn.setAttribute('aria-pressed', String(shown));
-  btn.setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+  btn.setAttribute('aria-label', shown ? t('Hide password') : t('Show password'));
   btn.title = btn.getAttribute('aria-label');
   setIcon(btn.querySelector('svg'), shown ? 'i-eye-off' : 'i-eye');
 }
@@ -699,7 +723,7 @@ function updateStrength() {
   delete ui.meter.dataset.empty;
   ui.meter.dataset.score = String(e.score);
   const label = document.createElement('b');
-  label.textContent = e.label;
+  label.textContent = t(e.label);
   ui.strengthText.replaceChildren(label, ` · ${meterPhrase(e.crackSeconds)}`);
 }
 
@@ -709,13 +733,13 @@ function updateConfirm(final = false) {
   const mismatch = confirm && confirm !== pw && (final || confirm.length >= pw.length);
   ui.encPwd2.setAttribute('aria-invalid', String(Boolean(mismatch) || (final && !confirm)));
   if (mismatch) {
-    ui.confirmHelp.textContent = 'The passwords don’t match.';
+    ui.confirmHelp.textContent = t('The passwords don’t match.');
     ui.confirmHelp.className = 'help reserve error';
   } else if (confirm && confirm === pw) {
-    ui.confirmHelp.textContent = 'The passwords match.';
+    ui.confirmHelp.textContent = t('The passwords match.');
     ui.confirmHelp.className = 'help reserve ok';
   } else if (final && !confirm) {
-    ui.confirmHelp.textContent = 'Type the password again to confirm it.';
+    ui.confirmHelp.textContent = t('Type the password again to confirm it.');
     ui.confirmHelp.className = 'help reserve error';
   } else {
     ui.confirmHelp.textContent = '';
@@ -760,17 +784,17 @@ async function copyPassphrase() {
   try {
     await navigator.clipboard.writeText(ui.encPwd.value);
     state.saved = true;
-    label.textContent = 'Copied';
-    announce('Passphrase copied to the clipboard.');
+    label.textContent = t('Copied');
+    announce(t('Passphrase copied to the clipboard.'));
   } catch {
     const range = document.createRange();
     range.selectNodeContents(ui.genPhrase);
     getSelection().removeAllRanges();
     getSelection().addRange(range);
-    label.textContent = isMac ? 'Press ⌘C' : 'Press Ctrl+C';
+    label.textContent = isMac ? t('Press ⌘C') : t('Press Ctrl+C');
   }
   setTimeout(() => {
-    label.textContent = 'Copy';
+    label.textContent = t('Copy');
   }, 2500);
 }
 
@@ -784,7 +808,7 @@ async function generatePhrase() {
   setShown(ui.encShow, [ui.encPwd, ui.encPwd2], false);
   updateEncryptFields();
   ui.encPwd.focus();
-  announce('Passphrase generated and shown below the password field. Store it before you continue.');
+  announce(t('Passphrase generated and shown below the password field. Store it before you continue.'));
 }
 
 // ---------- running a job ----------
@@ -795,10 +819,10 @@ function begin(mode) {
   setPct(null);
   setFill(0);
   ui.workStats.textContent = '';
-  ui.workPhase.textContent = 'Starting…';
+  ui.workPhase.textContent = t('Starting…');
   ui.cancelBtn.disabled = false;
   state.controller = new AbortController();
-  setTitle(mode === 'encrypt' ? 'Encrypting' : 'Decrypting');
+  setTitle(mode === 'encrypt' ? t('Encrypting') : t('Decrypting'));
   show('work');
   ui.cancelBtn.focus();
 }
@@ -832,8 +856,8 @@ function fail(err, context) {
     const next = state.queue[0]?.file.name;
     text =
       err?.code === E.WRONG_PASSWORD
-        ? `${done} of ${total} files decrypted and saved. “${next}” needs a different password.`
-        : `${done} of ${total} files decrypted and saved. ${text}`;
+        ? t`${done} of ${total} files decrypted and saved. “${next}” needs a different password.`
+        : t`${done} of ${total} files decrypted and saved. ${text}`;
     keepRemaining();
   }
   backToJob();
@@ -849,7 +873,7 @@ function fail(err, context) {
 }
 
 // A download is handed to the browser; VAULT can't know what it did with it (audit F9).
-const savedWhere = (mode) => (mode === 'fs' ? 'Saved where you chose' : 'Sent to your browser’s downloads');
+const savedWhere = (mode) => (mode === 'fs' ? t('Saved where you chose') : t('Sent to your browser’s downloads'));
 
 // notes: short sentences, one line each on a laptop.
 function finish({ title, bar, size, where, notes = [], seal: showSeal }) {
@@ -861,7 +885,7 @@ function finish({ title, bar, size, where, notes = [], seal: showSeal }) {
   showSeal();
   ui.doneMeta.textContent = where;
   ui.downloadAgain.hidden = !state.results.length;
-  ui.downloadAgain.textContent = state.results.length > 1 ? 'Download them again' : 'Download again';
+  ui.downloadAgain.textContent = state.results.length > 1 ? t('Download them again') : t('Download again');
   ui.doneDetail.replaceChildren(
     ...notes.map((text) => {
       const p = document.createElement('p');
@@ -879,8 +903,8 @@ async function needsMemoryConfirm(bytes, run) {
   state.proceed = 'memory';
   setMessage(
     'warn',
-    `This browser can’t save directly to disk here, so VAULT has to hold the whole result (${formatBytes(bytes)}) in memory. That may fail or slow the device down.`,
-    { label: 'Continue anyway', run },
+    t`This browser can’t save directly to disk here, so VAULT has to hold the whole result (${formatBytes(bytes)}) in memory. That may fail or slow the device down.`,
+    { label: t('Continue anyway'), run },
   );
   return true;
 }
@@ -910,7 +934,7 @@ async function startEncrypt() {
   const password = ui.encPwd.value;
   if (!password) {
     ui.encPwd.setAttribute('aria-invalid', 'true');
-    setMessage('error', 'Enter a password, or generate a passphrase.');
+    setMessage('error', t('Enter a password, or generate a passphrase.'));
     ui.encPwd.focus();
     return;
   }
@@ -926,10 +950,12 @@ async function startEncrypt() {
     state.proceed = 'unsaved';
     setMessage(
       'warn',
-      'Have you saved this passphrase? VAULT forgets it as soon as the file is encrypted, and nobody can recover it.',
-      { label: 'Copy passphrase', run: copyPassphrase },
+      t(
+        'Have you saved this passphrase? VAULT forgets it as soon as the file is encrypted, and nobody can recover it.',
+      ),
+      { label: t('Copy passphrase'), run: copyPassphrase },
     );
-    setButtonLabel(ui.encGo, 'I saved it. Encrypt');
+    setButtonLabel(ui.encGo, t('I saved it. Encrypt'));
     announce(ui.messageText.textContent);
     return;
   }
@@ -939,11 +965,11 @@ async function startEncrypt() {
     // Right under the meter it is about, with the safe choice as the big button (audit F5).
     setMessage(
       'warn',
-      `This password is ${strength.label.toLowerCase()}. ${attackerSentence(strength.crackSeconds)} Use a longer one or generate a passphrase, or encrypt anyway.`,
-      { label: 'Use a generated passphrase', run: generatePhrase, primary: true },
+      t`This password is ${t(strength.label).toLowerCase()}. ${attackerSentence(strength.crackSeconds)} Use a longer one or generate a passphrase, or encrypt anyway.`,
+      { label: t('Use a generated passphrase'), run: generatePhrase, primary: true },
       ui.meter,
     );
-    setButtonLabel(ui.encGo, 'Encrypt anyway');
+    setButtonLabel(ui.encGo, t('Encrypt anyway'));
     setGoQuiet(true);
     announce(ui.messageText.textContent);
     return;
@@ -990,16 +1016,16 @@ async function startEncrypt() {
     if (mode === 'blob') state.results.push(state.sink);
     const many = job.meta.type === 'zip';
     finish({
-      title: 'Encrypted',
+      title: t('Encrypted'),
       bar: { state: 'sealed', name: state.sink.name, meta: formatBytes(outSize) },
       seal: () => seal.sealed(state.salt, { stamp: true }),
       size: outSize,
       where: savedWhere(mode),
       notes: [
         many
-          ? 'Your original files are unchanged. Delete them yourself if you only want to keep the encrypted copy.'
-          : 'Your original file is unchanged. Delete it yourself if you only want to keep the encrypted copy.',
-        'Without the password, nobody can open it, not even you.',
+          ? t('Your original files are unchanged. Delete them yourself if you only want to keep the encrypted copy.')
+          : t('Your original file is unchanged. Delete it yourself if you only want to keep the encrypted copy.'),
+        t('Without the password, nobody can open it, not even you.'),
       ],
     });
   } catch (err) {
@@ -1007,8 +1033,8 @@ async function startEncrypt() {
     if (err?.name === 'SecurityError' || err?.name === 'NotAllowedError') {
       state.sink = null;
       backToJob();
-      setMessage('info', 'Your browser needs one more click before it can show the save dialog.', {
-        label: 'Choose where to save',
+      setMessage('info', t('Your browser needs one more click before it can show the save dialog.'), {
+        label: t('Choose where to save'),
         run: startEncrypt,
       });
       return;
@@ -1020,7 +1046,7 @@ async function startEncrypt() {
 async function startDecrypt() {
   const password = ui.decPwd.value;
   if (!password) {
-    setMessage('error', 'Enter the password this file was encrypted with.');
+    setMessage('error', t('Enter the password this file was encrypted with.'));
     ui.decPwd.focus();
     return;
   }
@@ -1034,8 +1060,8 @@ async function unlockNext(password) {
   const { file, info } = state.queue[0];
   const total = state.decrypted.length + state.queue.length;
   state.info = info;
-  setTitle(total > 1 ? `Decrypting ${state.decrypted.length + 1} of ${total}` : 'Decrypting');
-  setBar({ state: 'sealed', name: file.name, meta: `${formatBytes(file.size)} · a VAULT file` });
+  setTitle(total > 1 ? t`Decrypting ${state.decrypted.length + 1} of ${total}` : t('Decrypting'));
+  setBar({ state: 'sealed', name: file.name, meta: t`${formatBytes(file.size)} · a VAULT file` });
   setPlate(info);
   const progress = makeProgress('Decrypting', file.name, info.salt);
   try {
@@ -1058,7 +1084,7 @@ async function saveDecrypted(progress) {
   state.proceed = null;
   if (state.view !== 'work') begin('decrypt');
   const total = state.decrypted.length + state.queue.length;
-  if (total > 1) setTitle(`Decrypting ${state.decrypted.length + 1} of ${total}`);
+  if (total > 1) setTitle(t`Decrypting ${state.decrypted.length + 1} of ${total}`);
   // The original name is the first thing VAULT decrypts: show it while the rest follows.
   setBar({ state: 'opening', name, meta: formatBytes(session.meta.size) });
   const run = progress ?? makeProgress('Decrypting', name, state.info.salt);
@@ -1092,10 +1118,14 @@ async function saveDecrypted(progress) {
     if (err?.name === 'SecurityError' || err?.name === 'NotAllowedError') {
       state.sink = null;
       backToJob();
-      setMessage('info', `Password correct. Your browser needs one more click to show the save dialog for “${name}”.`, {
-        label: `Save ${name}`,
-        run: () => saveDecrypted(),
-      });
+      setMessage(
+        'info',
+        t`Password correct. Your browser needs one more click to show the save dialog for “${name}”.`,
+        {
+          label: t`Save ${name}`,
+          run: () => saveDecrypted(),
+        },
+      );
       return;
     }
     if (err?.name === 'AbortError') state.session = null;
@@ -1110,13 +1140,15 @@ function finishDecrypt() {
   for (const i of items)
     if (i.zip)
       notes.push(
-        `${items.length > 1 ? `${i.name} is a` : 'A'} ZIP archive with ${i.zip} files. Open it to extract them.`,
+        items.length > 1
+          ? t`${i.name} is a ZIP archive with ${i.zip} files. Open it to extract them.`
+          : t`A ZIP archive with ${i.zip} files. Open it to extract them.`,
       );
-  if (items.some((i) => i.legacy)) notes.push('Made with an older VAULT format. Encrypt it again to upgrade it.');
-  if (items.length > 1) notes.unshift(`Saved ${items.map((i) => i.name).join(', ')}.`);
+  if (items.some((i) => i.legacy)) notes.push(t('Made with an older VAULT format. Encrypt it again to upgrade it.'));
+  if (items.length > 1) notes.unshift(t`Saved ${items.map((i) => i.name).join(', ')}.`);
   const one = items.length === 1;
   finish({
-    title: 'Decrypted',
+    title: t('Decrypted'),
     bar: {
       state: 'opened',
       name: one ? items[0].name : plural(items.length, 'file'),
@@ -1142,7 +1174,7 @@ function wire() {
     depth++;
     if (state.view !== 'work') {
       ui.dropText.textContent =
-        state.view === 'job' ? (mergeable() ? 'Drop to add' : 'Drop to replace') : 'Drop to choose';
+        state.view === 'job' ? (mergeable() ? t('Drop to add') : t('Drop to replace')) : t('Drop to choose');
       ui.dropOverlay.hidden = false;
       document.body.classList.add('dragging');
     }
@@ -1167,12 +1199,12 @@ function wire() {
     e.preventDefault();
     endDrag();
     if (state.view === 'work') {
-      announce('Wait for the current file to finish, or cancel it first.');
+      announce(t('Wait for the current file to finish, or cancel it first.'));
       return;
     }
     fromDataTransfer(e.dataTransfer).then(add, (err) => {
       if (state.view !== 'pick') reset();
-      ui.pickError.textContent = `Couldn’t read what was dropped: ${err.message}`;
+      ui.pickError.textContent = t`Couldn’t read what was dropped: ${err.message}`;
       ui.pickError.hidden = false;
     });
   });
@@ -1189,7 +1221,7 @@ function wire() {
   }
 
   ui.fileList.addEventListener('toggle', () => {
-    ui.fileListSummary.textContent = ui.fileList.open ? 'Hide files' : 'Show files';
+    ui.fileListSummary.textContent = ui.fileList.open ? t('Hide files') : t('Show files');
   });
 
   ui.clearBtn.addEventListener('click', reset);
@@ -1264,7 +1296,7 @@ function wire() {
 
   ui.cancelBtn.addEventListener('click', () => {
     ui.cancelBtn.disabled = true;
-    ui.workPhase.textContent = 'Cancelling…';
+    ui.workPhase.textContent = t('Cancelling…');
     state.controller?.abort(new DOMException('Cancelled', 'AbortError'));
     state.sink?.abort();
   });
@@ -1274,7 +1306,7 @@ function wire() {
     const files = e.clipboardData?.files;
     if (!files?.length) return;
     e.preventDefault();
-    if (state.view === 'work') announce('Wait for the current file to finish, or cancel it first.');
+    if (state.view === 'work') announce(t('Wait for the current file to finish, or cancel it first.'));
     else add(fromFileList(files));
   });
   // Escape leaves a job nobody has typed into yet; during a run it reaches

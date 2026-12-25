@@ -265,6 +265,20 @@ code {
   font-size: 13.5px;
 }
 
+.language-select {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.language-select:disabled {
+  color: var(--muted);
+}
+
 .text-btn,
 .text-link {
   min-height: 32px;
@@ -1509,6 +1523,8 @@ label {
   }
   .topbar {
     padding-top: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .topbar-end {
     gap: 14px;
