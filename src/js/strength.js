@@ -161,15 +161,15 @@ function germanTime(text) {
   const match = /^about (\d+) (second|minute|hour|day|year|thousand years|million years|billion years)s?$/.exec(text);
   if (!match) return text;
   const [, count, unit] = match;
+  if (unit === 'thousand years') return `etwa ${(Number(count) * 1000).toLocaleString('de-DE')} Jahren`;
   const units = {
     second: count === '1' ? 'Sekunde' : 'Sekunden',
     minute: count === '1' ? 'Minute' : 'Minuten',
     hour: count === '1' ? 'Stunde' : 'Stunden',
     day: count === '1' ? 'Tag' : 'Tagen',
     year: count === '1' ? 'Jahr' : 'Jahren',
-    'thousand years': 'Tausend Jahren',
-    'million years': 'Millionen Jahren',
-    'billion years': 'Milliarden Jahren',
+    'million years': `${count === '1' ? 'Million' : 'Millionen'} Jahren`,
+    'billion years': `${count === '1' ? 'Milliarde' : 'Milliarden'} Jahren`,
   };
   return `etwa ${count} ${units[unit]}`;
 }

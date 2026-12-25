@@ -49,4 +49,24 @@ describe('UI languages', () => {
     setLocale('en');
     assert.equal(meterPhrase(0), 'guessed instantly');
   });
+
+  it('uses correct German forms for large crack times', () => {
+    setLocale('de');
+    const year = 365.25 * 86400;
+    for (const [years, phrase] of [
+      [1000, 'etwa 1.000 Jahren'],
+      [2000, 'etwa 2.000 Jahren'],
+      [1e6, 'etwa 1 Million Jahren'],
+      [2e6, 'etwa 2 Millionen Jahren'],
+      [1e9, 'etwa 1 Milliarde Jahren'],
+      [2e9, 'etwa 2 Milliarden Jahren'],
+    ]) {
+      assert.equal(meterPhrase(years * year), `in ${phrase} zu erraten`);
+      assert.equal(
+        attackerSentence(years * year),
+        `Ein gut ausgestatteter Angreifer könnte es in ${phrase} erraten.`,
+      );
+    }
+    setLocale('en');
+  });
 });
