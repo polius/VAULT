@@ -12,6 +12,7 @@ describe('UI languages', () => {
     assert.equal(t('Choose files'), 'Choose files');
     setLocale('de');
     assert.equal(t('Unknown message'), 'Unknown message');
+    assert.equal(t('toString'), 'toString');
     setLocale('en');
   });
 
@@ -40,6 +41,16 @@ describe('UI languages', () => {
     for (const [, value] of html.matchAll(/data-i18n(?:-title|-aria-label|-content)?="([^"]*)"/g)) {
       assert.ok(Object.hasOwn(de, decode(value)), value);
     }
+  });
+
+  it('has a German translation for every literal message passed to t() in the app', async () => {
+    const js = await readFile(new URL('../src/js/app.js', import.meta.url), 'utf8');
+    const quoted = [...js.matchAll(/\bt\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*[,)]/gs)].map((m) => m[2]);
+    const templates = [...js.matchAll(/\bt`([^`]*)`/g)].map((m) => {
+      let slot = 0;
+      return m[1].replace(/\$\{[^}]*\}/g, () => `{${slot++}}`);
+    });
+    for (const key of new Set([...quoted, ...templates])) assert.ok(Object.hasOwn(de, key), key);
   });
 
   it('localizes password estimates without changing the estimator', () => {

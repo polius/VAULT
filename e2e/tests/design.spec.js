@@ -249,6 +249,7 @@ test.describe('320 px', () => {
 
   test('no horizontal scroll at the WCAG reflow width (audit V3, E3)', async ({ page, work, problems }) => {
     await openApp(page, 'blob');
+    await page.selectOption('#language', 'de');
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(await overflow()).toBeLessThanOrEqual(0);
     const src = await makeFile(work, 'a-really-long-file-name-that-keeps-going-and-going-forever.pdf', 10);

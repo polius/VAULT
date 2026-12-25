@@ -415,7 +415,7 @@ function renderBar() {
   }
   const single = files.length === 1 && !dirs.length;
   const parts = [formatBytes(sizeOf(files))];
-  if (!single) parts.unshift(plural(files.length, 'file'));
+  if (!single) parts.unshift(plural(files.length));
   setBar({
     state: 'open',
     name: single ? files[0].file.name : archiveName(state.selection).replace(/\.zip$/, ''),
@@ -1151,7 +1151,7 @@ function finishDecrypt() {
     title: t('Decrypted'),
     bar: {
       state: 'opened',
-      name: one ? items[0].name : plural(items.length, 'file'),
+      name: one ? items[0].name : plural(items.length),
       meta: formatBytes(size),
     },
     seal: () => seal.broken(state.info.salt),
